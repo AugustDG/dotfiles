@@ -15,7 +15,7 @@ ulimit -n 10240 2>/dev/null
 # Oh-my-posh
 eval "$(oh-my-posh init zsh --config "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/negligible.omp.json")"
 
-# Machine-local secrets — see ~/.zshrc.local (created during bootstrap)
+# Machine-local secrets — see ~/.zshrc.local (created by the zsh module hook)
 
 
 # History — shared across all tmux panes/windows

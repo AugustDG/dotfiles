@@ -1,0 +1,26 @@
+# Applied by `dot init` after the repo is cloned (github.com/AugustDG/dot).
+
+[bootstrap]
+brew = [
+  "zsh",
+  "gh",
+  "fzf",
+  "atuin",
+  "jandedobbeleer/oh-my-posh/oh-my-posh",
+  "oven-sh/bun/bun",
+  "mise",
+  "pnpm",
+  "node",
+  "ripgrep",
+  "fd",
+  "jq",
+  "zoxide",
+]
+
+# Moved to ~/.dot-backup-<time>/ if they exist as real files before linking.
+backup_targets = [".zshrc", ".zshenv", ".zprofile", ".gitconfig"]
+
+shell = "zsh"
+
+# Logs gh in over SSH before modules link, so the SSH submodules can clone.
+github_auth = true

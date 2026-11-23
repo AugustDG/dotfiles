@@ -1,9 +1,9 @@
-#compdef dotfiles
-compdef _dotfiles dotfiles
+#compdef dot
+compdef _dot dot
 
-# zsh completion for dotfiles                             -*- shell-script -*-
+# zsh completion for dot                                  -*- shell-script -*-
 
-__dotfiles_debug()
+__dot_debug()
 {
     local file="$BASH_COMP_DEBUG_FILE"
     if [[ -n ${file} ]]; then
@@ -11,7 +11,7 @@ __dotfiles_debug()
     fi
 }
 
-_dotfiles()
+_dot()
 {
     local shellCompDirectiveError=1
     local shellCompDirectiveNoSpace=2
@@ -23,21 +23,21 @@ _dotfiles()
     local lastParam lastChar flagPrefix requestComp out directive comp lastComp noSpace keepOrder
     local -a completions
 
-    __dotfiles_debug "\n========= starting completion logic =========="
-    __dotfiles_debug "CURRENT: ${CURRENT}, words[*]: ${words[*]}"
+    __dot_debug "\n========= starting completion logic =========="
+    __dot_debug "CURRENT: ${CURRENT}, words[*]: ${words[*]}"
 
     # The user could have moved the cursor backwards on the command-line.
     # We need to trigger completion from the $CURRENT location, so we need
     # to truncate the command-line ($words) up to the $CURRENT location.
     # (We cannot use $CURSOR as its value does not work when a command is an alias.)
     words=("${=words[1,CURRENT]}")
-    __dotfiles_debug "Truncated words[*]: ${words[*]},"
+    __dot_debug "Truncated words[*]: ${words[*]},"
 
     lastParam=${words[-1]}
     lastChar=${lastParam[-1]}
-    __dotfiles_debug "lastParam: ${lastParam}, lastChar: ${lastChar}"
+    __dot_debug "lastParam: ${lastParam}, lastChar: ${lastChar}"
 
-    # For zsh, when completing a flag with an = (e.g., dotfiles -n=<TAB>)
+    # For zsh, when completing a flag with an = (e.g., dot -n=<TAB>)
     # completions must be prefixed with the flag
     setopt local_options BASH_REMATCH
     if [[ "${lastParam}" =~ '-.*=' ]]; then
@@ -50,22 +50,22 @@ _dotfiles()
     if [ "${lastChar}" = "" ]; then
         # If the last parameter is complete (there is a space following it)
         # We add an extra empty parameter so we can indicate this to the go completion code.
-        __dotfiles_debug "Adding extra empty parameter"
+        __dot_debug "Adding extra empty parameter"
         requestComp="${requestComp} \"\""
     fi
 
-    __dotfiles_debug "About to call: eval ${requestComp}"
+    __dot_debug "About to call: eval ${requestComp}"
 
     # Use eval to handle any environment variables and such
     out=$(eval ${requestComp} 2>/dev/null)
-    __dotfiles_debug "completion output: ${out}"
+    __dot_debug "completion output: ${out}"
 
     # Extract the directive integer following a : from the last line
     local lastLine
     while IFS='\n' read -r line; do
         lastLine=${line}
     done < <(printf "%s\n" "${out[@]}")
-    __dotfiles_debug "last line: ${lastLine}"
+    __dot_debug "last line: ${lastLine}"
 
     if [ "${lastLine[1]}" = : ]; then
         directive=${lastLine[2,-1]}
@@ -75,16 +75,16 @@ _dotfiles()
         out=${out[1,-$suffix]}
     else
         # There is no directive specified.  Leave $out as is.
-        __dotfiles_debug "No directive found.  Setting do default"
+        __dot_debug "No directive found.  Setting do default"
         directive=0
     fi
 
-    __dotfiles_debug "directive: ${directive}"
-    __dotfiles_debug "completions: ${out}"
-    __dotfiles_debug "flagPrefix: ${flagPrefix}"
+    __dot_debug "directive: ${directive}"
+    __dot_debug "completions: ${out}"
+    __dot_debug "flagPrefix: ${flagPrefix}"
 
     if [ $((directive & shellCompDirectiveError)) -ne 0 ]; then
-        __dotfiles_debug "Completion received error. Ignoring completions."
+        __dot_debug "Completion received error. Ignoring completions."
         return
     fi
 
@@ -95,11 +95,11 @@ _dotfiles()
     while IFS='\n' read -r comp; do
         # Check if this is an activeHelp statement (i.e., prefixed with $activeHelpMarker)
         if [ "${comp[1,$endIndex]}" = "$activeHelpMarker" ];then
-            __dotfiles_debug "ActiveHelp found: $comp"
+            __dot_debug "ActiveHelp found: $comp"
             comp="${comp[$startIndex,-1]}"
             if [ -n "$comp" ]; then
                 compadd -x "${comp}"
-                __dotfiles_debug "ActiveHelp will need delimiter"
+                __dot_debug "ActiveHelp will need delimiter"
                 hasActiveHelp=1
             fi
 
@@ -116,7 +116,7 @@ _dotfiles()
             local tab="$(printf '\t')"
             comp=${comp//$tab/:}
 
-            __dotfiles_debug "Adding completion: ${comp}"
+            __dot_debug "Adding completion: ${comp}"
             completions+=${comp}
             lastComp=$comp
         fi
@@ -127,19 +127,19 @@ _dotfiles()
     # - file completion will be performed (so there will be choices after the activeHelp)
     if [ $hasActiveHelp -eq 1 ]; then
         if [ ${#completions} -ne 0 ] || [ $((directive & shellCompDirectiveNoFileComp)) -eq 0 ]; then
-            __dotfiles_debug "Adding activeHelp delimiter"
+            __dot_debug "Adding activeHelp delimiter"
             compadd -x "--"
             hasActiveHelp=0
         fi
     fi
 
     if [ $((directive & shellCompDirectiveNoSpace)) -ne 0 ]; then
-        __dotfiles_debug "Activating nospace."
+        __dot_debug "Activating nospace."
         noSpace="-S ''"
     fi
 
     if [ $((directive & shellCompDirectiveKeepOrder)) -ne 0 ]; then
-        __dotfiles_debug "Activating keep order."
+        __dot_debug "Activating keep order."
         keepOrder="-V"
     fi
 
@@ -156,17 +156,17 @@ _dotfiles()
         done
         filteringCmd+=" ${flagPrefix}"
 
-        __dotfiles_debug "File filtering command: $filteringCmd"
+        __dot_debug "File filtering command: $filteringCmd"
         _arguments '*:filename:'"$filteringCmd"
     elif [ $((directive & shellCompDirectiveFilterDirs)) -ne 0 ]; then
         # File completion for directories only
         local subdir
         subdir="${completions[1]}"
         if [ -n "$subdir" ]; then
-            __dotfiles_debug "Listing directories in $subdir"
+            __dot_debug "Listing directories in $subdir"
             pushd "${subdir}" >/dev/null 2>&1
         else
-            __dotfiles_debug "Listing directories in ."
+            __dot_debug "Listing directories in ."
         fi
 
         local result
@@ -177,17 +177,17 @@ _dotfiles()
         fi
         return $result
     else
-        __dotfiles_debug "Calling _describe"
+        __dot_debug "Calling _describe"
         if eval _describe $keepOrder "completions" completions $flagPrefix $noSpace; then
-            __dotfiles_debug "_describe found some completions"
+            __dot_debug "_describe found some completions"
 
             # Return the success of having called _describe
             return 0
         else
-            __dotfiles_debug "_describe did not find completions."
-            __dotfiles_debug "Checking if we should do file completion."
+            __dot_debug "_describe did not find completions."
+            __dot_debug "Checking if we should do file completion."
             if [ $((directive & shellCompDirectiveNoFileComp)) -ne 0 ]; then
-                __dotfiles_debug "deactivating file completion"
+                __dot_debug "deactivating file completion"
 
                 # We must return an error code here to let zsh know that there were no
                 # completions found by _describe; this is what will trigger other
@@ -196,7 +196,7 @@ _dotfiles()
                 return 1
             else
                 # Perform file completion
-                __dotfiles_debug "Activating file completion"
+                __dot_debug "Activating file completion"
 
                 # We must return the result of this command, so it must be the
                 # last command, or else we must store its result to return it.
@@ -207,6 +207,6 @@ _dotfiles()
 }
 
 # don't run the completion function when being source-ed or eval-ed
-if [ "$funcstack[1]" = "_dotfiles" ]; then
-    _dotfiles
+if [ "$funcstack[1]" = "_dot" ]; then
+    _dot
 fi

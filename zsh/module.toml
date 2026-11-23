@@ -1,3 +1,48 @@
 name = "zsh"
 description = "Zsh shell config (.zshrc, .zshenv, .zprofile)"
 os = ["darwin", "linux"]
+
+[deps]
+brew = ["zsh"]
+
+# Creates the machine-local files sourced by .zprofile and .zshrc (never
+# tracked), and installs hopper and gho (used by .zshrc) from their releases.
+# Each release asset is <bin>_<goos>_<goarch>.tar.gz holding one binary <bin>.
+[hooks]
+post_install = '''
+set -euo pipefail
+os=$(uname -s | tr '[:upper:]' '[:lower:]')
+case "$(uname -m)" in
+  x86_64) arch=amd64 ;;
+  arm64|aarch64) arch=arm64 ;;
+  *) echo "unsupported arch $(uname -m)" >&2; exit 1 ;;
+esac
+mkdir -p "$HOME/.local/bin"
+for pair in AugustDG/hopper:hopper AugustDG/ghotto:gho; do
+  repo=${pair%%:*} bin=${pair##*:}
+  command -v "$bin" >/dev/null && continue
+  tmp=$(mktemp -d)
+  curl -fsSL "https://github.com/$repo/releases/latest/download/${bin}_${os}_${arch}.tar.gz" | tar -xz -C "$tmp"
+  install -m 755 "$tmp/$bin" "$HOME/.local/bin/$bin"
+  rm -rf "$tmp"
+done
+
+if [ ! -e "$HOME/.zprofile.local" ]; then
+  cat > "$HOME/.zprofile.local" <<'LOCAL'
+# Machine-local exports and secrets. Not tracked by dotfiles.
+# Sourced from .zprofile, once per login shell.
+
+# export CLOUD_API_ENDPOINT=https://api.botpress.cloud
+# export CLOUD_PAT=bp_pat_xxxxxxxxxxxxxxxx
+# export CLOUD_BOT_ID=xxxxxxxxxxxxxxxxxxx
+LOCAL
+  chmod 600 "$HOME/.zprofile.local"
+fi
+if [ ! -e "$HOME/.zshrc.local" ]; then
+  cat > "$HOME/.zshrc.local" <<'LOCAL'
+# Machine-local interactive setup (aliases, functions). Not tracked by dotfiles.
+# Sourced from .zshrc; exports and secrets go in ~/.zprofile.local.
+LOCAL
+  chmod 600 "$HOME/.zshrc.local"
+fi
+'''
