@@ -5,10 +5,12 @@
 PLUGINS="$CONFIG_DIR/plugins"
 FONT="JetBrainsMono Nerd Font"
 
-BAR_COLOR=0xf0000000
+BAR_COLOR=0xff000000
 FG=0xffffffff
 DIM=0xff888888
 
+# topmost=on draws the bar above the auto-hidden macOS menu bar, so the menu
+# bar stays covered when the mouse reaches the top of the screen.
 sketchybar --bar \
   position=top \
   height=28 \
@@ -18,7 +20,7 @@ sketchybar --bar \
   padding_right=8 \
   display=all \
   sticky=on \
-  topmost=window
+  topmost=on
 
 sketchybar --default \
   updates=when_shown \
