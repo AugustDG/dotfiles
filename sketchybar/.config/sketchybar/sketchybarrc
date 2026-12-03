@@ -80,6 +80,15 @@ sketchybar --add item front_app left \
   --subscribe front_app front_app_switched
 
 # Right side, rightmost first.
+sketchybar --add item privacy_spacer right \
+  --set privacy_spacer \
+    updates=on \
+    width=16 \
+    icon.drawing=off \
+    label.drawing=off \
+    script="$PLUGINS/privacy_spacer.sh" \
+  --subscribe privacy_spacer display_change system_woke
+
 sketchybar --add item clock right \
   --set clock \
     icon=󰥔 \
