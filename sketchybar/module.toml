@@ -1,0 +1,16 @@
+name = "sketchybar"
+description = "SketchyBar status bar for AeroSpace, i3bar-style"
+os = ["darwin"]
+
+[deps]
+brew = ["FelixKratz/formulae/sketchybar"]
+
+# Auto-hides the macOS menu bar (the bar replaces it) and runs SketchyBar as
+# a brew service so it starts at login and restarts if it exits.
+[hooks]
+post_install = '''
+set -euo pipefail
+chmod +x "$HOME/.config/sketchybar/sketchybarrc" "$HOME/.config/sketchybar/plugins/"*.sh
+osascript -e 'tell application "System Events" to set autohide menu bar of dock preferences to true'
+brew services restart FelixKratz/formulae/sketchybar
+'''

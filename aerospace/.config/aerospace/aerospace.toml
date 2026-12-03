@@ -23,7 +23,14 @@ persistent-workspaces = []
 
 # Mouse warps to the focused monitor (i3 default).
 focus-follows-mouse.enabled = false
-on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
+on-focused-monitor-changed = [
+    'move-mouse monitor-lazy-center',
+    'exec-and-forget sketchybar --trigger aerospace_workspace_change',
+]
+
+# Keep SketchyBar's workspace list and mode indicator current.
+exec-on-workspace-change = ['/bin/bash', '-c', 'sketchybar --trigger aerospace_workspace_change']
+on-focus-changed = ['exec-and-forget sketchybar --trigger aerospace_workspace_change']
 
 after-startup-command = []
 
@@ -32,7 +39,7 @@ after-startup-command = []
 on-window-detected = [
     { check-further-callbacks = true, run = 'exec-and-forget ~/.config/aerospace/dwindle.sh' },
 ]
-on-mode-changed = []
+on-mode-changed = ['exec-and-forget sketchybar --trigger aerospace_mode_change']
 automatically-unhide-macos-hidden-apps = false
 
 [key-mapping]
@@ -43,7 +50,9 @@ automatically-unhide-macos-hidden-apps = false
     inner.vertical = 0
     outer.left = 0
     outer.bottom = 0
-    outer.top = 0
+    # Room for SketchyBar. The built-in display already reserves the notch
+    # strip, where the bar sits.
+    outer.top = [{ monitor.'built-in' = 0 }, 28]
     outer.right = 0
 
 [mode.main.binding]

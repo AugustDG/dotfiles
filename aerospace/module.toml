@@ -8,6 +8,7 @@ cask = ["nikitabobko/tap/aerospace"]
 # Runs AeroSpace as a LaunchAgent that starts it at login and relaunches it
 # when it crashes (it can crash when monitors connect or disconnect); quitting
 # it normally leaves it stopped.
+# Applies minimal-desktop settings (see the hook).
 # Builds acsandmann/aerospace-swipe and runs it as a LaunchAgent so a
 # 3-finger swipe switches AeroSpace workspaces. The macOS 3-finger
 # horizontal swipe is turned off so both don't fire.
@@ -47,6 +48,21 @@ fi
 make -C "$src" all bundle install_plist
 launchctl bootout "gui/$(id -u)/$label" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$plist"
+
+# Minimal desktop: Dock hidden, no desktop icons or widgets, no Stage
+# Manager, no click-wallpaper-to-show-desktop. Mission Control groups windows
+# by app (AeroSpace shrinks hidden windows) and animates faster.
+defaults write com.apple.dock autohide -bool true
+defaults write com.apple.dock autohide-delay -float 1000
+defaults write com.apple.dock autohide-time-modifier -float 0
+defaults write com.apple.dock expose-group-apps -bool true
+defaults write com.apple.dock expose-animation-duration -float 0.1
+defaults write com.apple.finder CreateDesktop -bool false
+defaults write com.apple.WindowManager GloballyEnabled -bool false
+defaults write com.apple.WindowManager EnableStandardClickToShowDesktop -bool false
+defaults write com.apple.WindowManager StandardHideWidgets -bool true
+defaults write com.apple.WindowManager StageManagerHideWidgets -bool true
+killall Dock Finder 2>/dev/null || true
 
 defaults write com.apple.AppleMultitouchTrackpad TrackpadThreeFingerHorizSwipeGesture -int 0
 defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad TrackpadThreeFingerHorizSwipeGesture -int 0
