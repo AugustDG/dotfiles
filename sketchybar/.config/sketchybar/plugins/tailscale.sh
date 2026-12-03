@@ -1,7 +1,8 @@
 #!/bin/bash
-# Tailscale item: icon and tailnet (plus exit node) in the bar; clicking it
-# opens a menu to connect/disconnect, toggle settings, pick an exit node,
-# switch account, or open the admin console.
+# Tailscale item: an icon in the bar, dim when disconnected, plus the exit
+# node's name when one is on. Clicking it opens a menu to connect/disconnect,
+# toggle settings, pick an exit node, switch account, or open the admin
+# console.
 #
 # The menu is rebuilt in the background (every update_freq, on wake, and
 # after each action), so a click only shows or hides it.
@@ -48,9 +49,11 @@ refresh() {
     ] | map(tostring) | @tsv' "$tmp/prefs")
 
   if [ "$state" = Running ]; then
-    local label=$tailnet
-    [ -n "$exit_name" ] && label="$tailnet → $exit_name"
-    rows+=(--set "$item" icon.color=$ON label="$label")
+    if [ -n "$exit_name" ]; then
+      rows+=(--set "$item" icon.color=$ON label="→ $exit_name" label.drawing=on)
+    else
+      rows+=(--set "$item" icon.color=$ON label.drawing=off)
+    fi
 
     heading "Connected to $tailnet"
     row 󰆏 "$ip" "$self copy-ip"
@@ -77,7 +80,7 @@ refresh() {
     done < <("$jq" -r '.Peer[]? | select(.ExitNodeOption) | [.HostName, .TailscaleIPs[0], .ExitNode, .Online] | map(tostring) | @tsv' "$tmp/status")
     [ -n "$exit_id" ] && toggle_row "Allow local network access" exit-node-allow-lan-access "$lan"
   else
-    rows+=(--set "$item" icon.color=$OFF label="off")
+    rows+=(--set "$item" icon.color=$OFF label.drawing=off)
     heading "Disconnected"
     row 󰌘 "Connect" "$self do up"
   fi

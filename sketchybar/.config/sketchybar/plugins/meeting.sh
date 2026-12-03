@@ -27,7 +27,7 @@ label="" color=$ON
 while IFS=$'\t' read -r start end title url; do
   [ -z "$start" ] || [ "$end" -le "$now" ] && continue
   short=$title
-  [ ${#short} -gt 28 ] && short="${short:0:27}…"
+  [ ${#short} -gt 18 ] && short="${short:0:17}…"
   if [ -z "$label" ]; then
     if [ "$start" -le "$now" ]; then
       label="$short now" color=$SOON
