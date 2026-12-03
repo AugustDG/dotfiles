@@ -1,6 +1,6 @@
 #!/bin/bash
 # Next meeting, from ~/.cache/sketchybar/meetings.tsv (written by the
-# next-meeting helper). The bar shows "Standup in 12m", or "Standup now"
+# next-meeting helper). The bar shows "Standup, 12min", or "Standup, now"
 # while it runs, and hides when nothing is left today. Turns orange five
 # minutes before. Clicking lists the rest of today; rows with a call link
 # open it.
@@ -16,10 +16,10 @@ case "$SENDER" in
   mouse.exited.global) sketchybar --set $item popup.drawing=off; exit 0 ;;
 esac
 
-# "1h 5m" or "12m"
+# "1h 5min" or "12min"
 span() {
   local m=$(($1 / 60))
-  if [ $m -ge 60 ]; then echo "$((m / 60))h $((m % 60))m"; else echo "${m}m"; fi
+  if [ $m -ge 60 ]; then echo "$((m / 60))h $((m % 60))min"; else echo "${m}min"; fi
 }
 
 now=$(date +%s)
@@ -30,9 +30,9 @@ while IFS=$'\t' read -r start end title url; do
   [ ${#short} -gt 18 ] && short="${short:0:17}…"
   if [ -z "$label" ]; then
     if [ "$start" -le "$now" ]; then
-      label="$short now" color=$SOON
+      label="$short, now" color=$SOON
     else
-      label="$short in $(span $((start - now + 59)))"
+      label="$short, $(span $((start - now + 59)))"
       [ $((start - now)) -le 300 ] && color=$SOON
     fi
   fi

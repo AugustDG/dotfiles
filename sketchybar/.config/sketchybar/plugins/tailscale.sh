@@ -1,6 +1,6 @@
 #!/bin/bash
-# Tailscale item: an icon in the bar, dim when disconnected, plus the exit
-# node's name when one is on. Clicking it opens a menu to connect/disconnect,
+# Tailscale item: an icon in the bar, in the current account's colour (dim
+# when disconnected), plus the exit node's name when one is on. Clicking it opens a menu to connect/disconnect,
 # toggle settings, pick an exit node, switch account, or open the admin
 # console.
 #
@@ -17,6 +17,15 @@ self="$HOME/.config/sketchybar/plugins/tailscale.sh"
 item=tailscale
 
 source "$HOME/.config/sketchybar/plugins/menu.sh"
+
+# Each account gets a colour from a hash of its tailnet name, so the same
+# account always has the same one.
+PALETTE=(0xff5fafff 0xff87d787 0xffffaf5f 0xffd787d7 0xff5fd7d7 0xffffd75f 0xffff8787 0xffaf87ff)
+color_of() {
+  local h
+  h=$(printf %s "$1" | cksum | cut -d' ' -f1)
+  echo "${PALETTE[$((h % ${#PALETTE[@]}))]}"
+}
 
 toggle_row() {
   local text=$1 flag=$2 enabled=$3
@@ -50,9 +59,9 @@ refresh() {
 
   if [ "$state" = Running ]; then
     if [ -n "$exit_name" ]; then
-      rows+=(--set "$item" icon.color=$ON label="→ $exit_name" label.drawing=on)
+      rows+=(--set "$item" icon.color="$(color_of "$tailnet")" label="→ $exit_name" label.drawing=on)
     else
-      rows+=(--set "$item" icon.color=$ON label.drawing=off)
+      rows+=(--set "$item" icon.color="$(color_of "$tailnet")" label.drawing=off)
     fi
 
     heading "Connected to $tailnet"
@@ -89,8 +98,8 @@ refresh() {
   local id account
   while read -r id tailnet account; do
     case "$account" in
-      *'*') row 󰄲 "$tailnet" "" ;;
-      *) row 󰄱 "$tailnet" "$self do switch $id" ;;
+      *'*') row 󰄲 "$tailnet" "" "$(color_of "$tailnet")" ;;
+      *) row 󰄱 "$tailnet" "$self do switch $id" "$(color_of "$tailnet")" ;;
     esac
   done < <(tail -n +2 "$tmp/accounts")
 
