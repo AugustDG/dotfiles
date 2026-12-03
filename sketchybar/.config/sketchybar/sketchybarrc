@@ -98,14 +98,13 @@ gap() {
     --set "gap.$1" width=6 icon.drawing=off label.drawing=off
 }
 
+# Keeps the right-hand group clear of the camera/microphone privacy dot that
+# macOS draws in the top-right corner of every display.
 sketchybar --add item privacy_spacer right \
   --set privacy_spacer \
-    updates=on \
     width=16 \
     icon.drawing=off \
-    label.drawing=off \
-    script="$PLUGINS/privacy_spacer.sh" \
-  --subscribe privacy_spacer display_change system_woke
+    label.drawing=off
 
 sketchybar --add item clock right \
   --set clock \
