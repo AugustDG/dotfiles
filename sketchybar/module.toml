@@ -7,10 +7,39 @@ brew = ["FelixKratz/formulae/sketchybar"]
 
 # Auto-hides the macOS menu bar (the bar replaces it) and runs SketchyBar as
 # a brew service so it starts at login and restarts if it exits.
+# Builds helpers/volume_keys.swift and runs it as a LaunchAgent: it handles
+# the volume keys so macOS never shows its volume pop-up. It is rebuilt only
+# when the source changes, since a new binary loses its Accessibility
+# permission.
 [hooks]
 post_install = '''
 set -euo pipefail
 chmod +x "$HOME/.config/sketchybar/sketchybarrc" "$HOME/.config/sketchybar/plugins/"*.sh
 osascript -e 'tell application "System Events" to set autohide menu bar of dock preferences to true'
 brew services restart FelixKratz/formulae/sketchybar
+
+label=com.augustdg.volume-keys
+src="$HOME/.config/sketchybar/helpers/volume_keys.swift"
+bin="$HOME/.local/bin/volume-keys"
+plist="$HOME/Library/LaunchAgents/$label.plist"
+mkdir -p "$HOME/.local/bin" "$HOME/Library/LaunchAgents"
+if [ ! -x "$bin" ] || [ "$src" -nt "$bin" ]; then
+  swiftc -O -o "$bin" "$src"
+fi
+cat > "$plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>$label</string>
+  <key>ProgramArguments</key><array><string>$bin</string></array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>LimitLoadToSessionType</key><string>Aqua</string>
+  <key>ProcessType</key><string>Interactive</string>
+</dict>
+</plist>
+PLIST
+launchctl bootout "gui/$(id -u)/$label" 2>/dev/null || true
+launchctl bootstrap "gui/$(id -u)" "$plist"
 '''
