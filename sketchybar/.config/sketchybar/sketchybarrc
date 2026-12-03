@@ -99,12 +99,21 @@ gap() {
 }
 
 # Keeps the right-hand group clear of the camera/microphone privacy dot that
-# macOS draws in the top-right corner of every display.
+# macOS draws in the top-right corner of every display; notch_spacer adds
+# more room on the notched display, where the dot sits further in.
 sketchybar --add item privacy_spacer right \
   --set privacy_spacer \
-    width=16 \
+    width=8 \
     icon.drawing=off \
-    label.drawing=off
+    label.drawing=off \
+  --add item notch_spacer right \
+  --set notch_spacer \
+    updates=on \
+    width=8 \
+    icon.drawing=off \
+    label.drawing=off \
+    script="$PLUGINS/notch_spacer.sh" \
+  --subscribe notch_spacer display_change system_woke
 
 sketchybar --add item clock right \
   --set clock \
