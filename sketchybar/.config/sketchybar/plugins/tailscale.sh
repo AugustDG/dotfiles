@@ -20,7 +20,7 @@ source "$HOME/.config/sketchybar/plugins/menu.sh"
 
 # Each account gets a colour from a hash of its tailnet name, so the same
 # account always has the same one.
-PALETTE=(0xff5fafff 0xff87d787 0xffffaf5f 0xffd787d7 0xff5fd7d7 0xffffd75f 0xffff8787 0xffaf87ff)
+PALETTE=(0xff5fafff 0xff87d787 0xffffaf5f 0xffd787d7 0xff5fd7d7 0xffffd75f 0xffaf87ff)
 color_of() {
   local h
   h=$(printf %s "$1" | cksum | cut -d' ' -f1)
