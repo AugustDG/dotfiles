@@ -1,6 +1,8 @@
 #!/bin/bash
 # Output volume; SketchyBar passes the new level in $INFO on volume_change.
-# Clicking opens a menu of output devices.
+# Clicking opens a menu of output devices. The menu is built ahead of time
+# and rebuilt only when the devices or the current output change, so a
+# click just shows it.
 #
 #   volume.sh use <uid>  switch output to that device and close the menu
 
@@ -8,6 +10,7 @@ sas=/opt/homebrew/bin/SwitchAudioSource
 jq=/opt/homebrew/bin/jq
 self="$HOME/.config/sketchybar/plugins/volume.sh"
 item=volume
+sigfile="$HOME/.cache/sketchybar/audio-devices"
 
 source "$HOME/.config/sketchybar/plugins/menu.sh"
 
@@ -30,10 +33,16 @@ show_volume() {
 }
 
 # Rows for each output device; same-named devices (e.g. two displays of one
-# model) get a number.
+# model) get a number. Skipped when nothing changed since the last build.
 build_menu() {
-  local current name uid icon n
+  local current devices name uid n
   current=$("$sas" -c -t output -f json | "$jq" -r .uid)
+  devices=$("$sas" -a -t output -f json | "$jq" -rs '
+      group_by(.name) | map(to_entries | map(.value + {n: (.key + 1)})) | flatten
+      | .[] | [.name, .uid, .n] | map(tostring) | @tsv')
+  if [ "$current"$'\n'"$devices" = "$(cat "$sigfile" 2>/dev/null)" ]; then
+    return
+  fi
   heading "Output"
   while IFS=$'\t' read -r name uid n; do
     [ "$n" -gt 1 ] && name="$name ($n)"
@@ -42,25 +51,33 @@ build_menu() {
     else
       row 󰄱 "$name" "$self use '$uid'"
     fi
-  done < <("$sas" -a -t output -f json | "$jq" -rs '
-      group_by(.name) | map(to_entries | map(.value + {n: (.key + 1)})) | flatten
-      | .[] | [.name, .uid, .n] | map(tostring) | @tsv')
+  done <<<"$devices"
   menu_apply
+  mkdir -p "$(dirname "$sigfile")"
+  printf '%s\n%s' "$current" "$devices" >"$sigfile"
 }
 
 if [ "$1" = use ]; then
   sketchybar --set $item popup.drawing=off
   "$sas" -t output -u "$2" >/dev/null
   show_volume
+  build_menu
   exit 0
 fi
 
 case "$SENDER" in
   mouse.clicked)
-    build_menu
     sketchybar --set $item popup.drawing=toggle
+    build_menu
     ;;
   mouse.exited.global) sketchybar --set $item popup.drawing=off ;;
-  volume_change) show_volume "$INFO" ;;
-  *) show_volume ;;
+  volume_change)
+    show_volume "$INFO"
+    build_menu
+    ;;
+  *)
+    rm -f "$sigfile"
+    show_volume
+    build_menu
+    ;;
 esac
