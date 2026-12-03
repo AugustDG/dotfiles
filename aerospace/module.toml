@@ -8,6 +8,7 @@ cask = ["nikitabobko/tap/aerospace"]
 # Runs AeroSpace as a LaunchAgent that starts it at login and relaunches it
 # when it crashes (it can crash when monitors connect or disconnect); quitting
 # it normally leaves it stopped.
+# Builds monitor_neighbor.swift (used by monitor.sh) into ~/.local/bin.
 # Applies minimal-desktop settings (see the hook).
 # Builds acsandmann/aerospace-swipe and runs it as a LaunchAgent so a
 # 3-finger swipe switches AeroSpace workspaces. The macOS 3-finger
@@ -35,6 +36,14 @@ PLIST
 launchctl bootout "gui/$(id -u)/$label" 2>/dev/null || true
 pkill -x AeroSpace 2>/dev/null && sleep 1 || true
 launchctl bootstrap "gui/$(id -u)" "$plist"
+
+# Helper for monitor.sh: finds the neighbouring monitor in a direction.
+mkdir -p "$HOME/.local/bin"
+nb_src="$HOME/.config/aerospace/monitor_neighbor.swift"
+nb_bin="$HOME/.local/bin/monitor-neighbor"
+if [ ! -x "$nb_bin" ] || [ "$nb_src" -nt "$nb_bin" ]; then
+  swiftc -O -o "$nb_bin" "$nb_src"
+fi
 
 src="$HOME/.local/src/aerospace-swipe"
 label=com.acsandmann.swipe
