@@ -59,19 +59,19 @@ automatically-unhide-macos-hidden-apps = false
     # Kill focused window.
     alt-q = 'close'
 
-    # Change focus, crossing to the next monitor at the edge and wrapping
-    # around all monitors. Floating windows are skipped. ⌥Tab cycles the
-    # workspace in a fixed order.
-    alt-left = 'focus --ignore-floating --boundaries all-monitors-outer-frame --boundaries-action wrap-around-all-monitors left'
-    alt-down = 'focus --ignore-floating --boundaries all-monitors-outer-frame --boundaries-action wrap-around-all-monitors down'
-    alt-up = 'focus --ignore-floating --boundaries all-monitors-outer-frame --boundaries-action wrap-around-all-monitors up'
-    alt-right = 'focus --ignore-floating --boundaries all-monitors-outer-frame --boundaries-action wrap-around-all-monitors right'
+    # Change focus and move windows (see monitor.sh). At a monitor's edge
+    # both continue onto the neighbouring monitor, including monitors that
+    # only partly line up. Focus wraps around all monitors; floating windows
+    # are skipped. ⌥Tab cycles the workspace in a fixed order.
+    alt-left = 'exec-and-forget ~/.config/aerospace/monitor.sh focus left'
+    alt-down = 'exec-and-forget ~/.config/aerospace/monitor.sh focus down'
+    alt-up = 'exec-and-forget ~/.config/aerospace/monitor.sh focus up'
+    alt-right = 'exec-and-forget ~/.config/aerospace/monitor.sh focus right'
 
-    # Move focused window, onto the next monitor at the edge.
-    alt-shift-left = 'move --boundaries all-monitors-outer-frame left'
-    alt-shift-down = 'move --boundaries all-monitors-outer-frame down'
-    alt-shift-up = 'move --boundaries all-monitors-outer-frame up'
-    alt-shift-right = 'move --boundaries all-monitors-outer-frame right'
+    alt-shift-left = 'exec-and-forget ~/.config/aerospace/monitor.sh move left'
+    alt-shift-down = 'exec-and-forget ~/.config/aerospace/monitor.sh move down'
+    alt-shift-up = 'exec-and-forget ~/.config/aerospace/monitor.sh move up'
+    alt-shift-right = 'exec-and-forget ~/.config/aerospace/monitor.sh move right'
 
     # Move the whole workspace to the monitor in that direction, following
     # the arrangement in System Settings -> Displays.
