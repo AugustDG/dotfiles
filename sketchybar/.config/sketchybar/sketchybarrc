@@ -109,7 +109,7 @@ sketchybar --add item volume right \
 
 sketchybar --add item memory right \
   --set memory \
-    icon=󰍛 \
+    icon= \
     update_freq=15 \
     script="$PLUGINS/memory.sh"
 
