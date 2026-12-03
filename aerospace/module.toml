@@ -1,0 +1,30 @@
+name = "aerospace"
+description = "AeroSpace tiling window manager, i3-style, with trackpad workspace swipes"
+os = ["darwin"]
+
+[deps]
+cask = ["nikitabobko/tap/aerospace"]
+
+# Builds acsandmann/aerospace-swipe and runs it as a LaunchAgent so a
+# 3-finger swipe switches AeroSpace workspaces. The macOS 3-finger
+# horizontal swipe is turned off so both don't fire.
+[hooks]
+post_install = '''
+set -euo pipefail
+src="$HOME/.local/src/aerospace-swipe"
+label=com.acsandmann.swipe
+plist="$HOME/Library/LaunchAgents/$label.plist"
+if [ -d "$src/.git" ]; then
+  git -C "$src" pull --ff-only
+else
+  mkdir -p "$(dirname "$src")"
+  git clone https://github.com/acsandmann/aerospace-swipe.git "$src"
+fi
+make -C "$src" all bundle install_plist
+launchctl bootout "gui/$(id -u)/$label" 2>/dev/null || true
+launchctl bootstrap "gui/$(id -u)" "$plist"
+
+defaults write com.apple.AppleMultitouchTrackpad TrackpadThreeFingerHorizSwipeGesture -int 0
+defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad TrackpadThreeFingerHorizSwipeGesture -int 0
+/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u || true
+'''

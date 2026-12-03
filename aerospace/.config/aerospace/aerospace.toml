@@ -1,0 +1,151 @@
+# AeroSpace config ported from i3/.i3/config, with $mod = alt (⌥).
+# Command reference: https://nikitabobko.github.io/AeroSpace/commands
+
+config-version = 2
+
+start-at-login = false
+auto-reload-config = true
+
+# Flattening drops single-window containers, so moves never get stuck in
+# invisible wrappers. Nested orientations are left as set, so tab groups
+# stay vertical inside vertical containers.
+enable-normalization-flatten-containers = true
+enable-normalization-opposite-orientation-for-nested-containers = false
+
+default-root-container-layout = 'tiles'
+default-root-container-orientation = 'auto'
+accordion-padding = 8
+
+# i3 workspaces exist only while they hold windows.
+persistent-workspaces = []
+
+# Mouse warps to the focused monitor (i3 default).
+focus-follows-mouse.enabled = false
+on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
+
+after-startup-command = []
+
+# Dwindle tiling: new windows alternate between side-by-side and stacked
+# splits (like i3 with autotiling). See dwindle.sh.
+on-window-detected = [
+    { check-further-callbacks = true, run = 'exec-and-forget ~/.config/aerospace/dwindle.sh' },
+]
+on-mode-changed = []
+automatically-unhide-macos-hidden-apps = false
+
+[key-mapping]
+    preset = 'qwerty'
+
+[gaps]
+    inner.horizontal = 0
+    inner.vertical = 0
+    outer.left = 0
+    outer.bottom = 0
+    outer.top = 0
+    outer.right = 0
+
+[mode.main.binding]
+    # Terminal: new window in the running Alacritty, or launch it.
+    alt-enter = '''exec-and-forget /Applications/Alacritty.app/Contents/MacOS/alacritty msg create-window || open -a Alacritty'''
+
+    # File manager.
+    alt-e = 'exec-and-forget open ~'
+
+    # Launcher (rofi in i3): opens Spotlight.
+    alt-d = '''exec-and-forget osascript -e 'tell application "System Events" to keystroke space using command down' '''
+
+    # Kill focused window.
+    alt-q = 'close'
+
+    # Change focus, wrapping at the workspace edges. Floating windows
+    # are skipped. ⌥Tab cycles in a fixed order.
+    alt-left = 'focus --ignore-floating --wrap-around left'
+    alt-down = 'focus --ignore-floating --wrap-around down'
+    alt-up = 'focus --ignore-floating --wrap-around up'
+    alt-right = 'focus --ignore-floating --wrap-around right'
+
+    # Move focused window.
+    alt-shift-left = 'move left'
+    alt-shift-down = 'move down'
+    alt-shift-up = 'move up'
+    alt-shift-right = 'move right'
+
+    # Cycle windows within the current workspace.
+    alt-tab = 'focus --ignore-floating --wrap-around dfs-next'
+    alt-shift-tab = 'focus --ignore-floating --wrap-around dfs-prev'
+
+    alt-f = 'fullscreen'
+
+    # Tabbed layout, stacked vertically; pressing again returns to tiles.
+    alt-w = 'layout v_accordion tiles'
+    # Lay out the focused window's container side by side / stacked.
+    alt-h = 'layout horizontal'
+    alt-v = 'layout vertical'
+
+    # Join mode (i3's "family" key): arrows group the focused window with
+    # its neighbour in a new container.
+    alt-c = 'mode join'
+
+    alt-shift-space = 'layout floating tiling'
+
+    alt-1 = 'workspace 1'
+    alt-2 = 'workspace 2'
+    alt-3 = 'workspace 3'
+    alt-4 = 'workspace 4'
+    alt-5 = 'workspace 5'
+    alt-6 = 'workspace 6'
+    alt-7 = 'workspace 7'
+    alt-8 = 'workspace 8'
+    alt-9 = 'workspace 9'
+    alt-0 = 'workspace 10'
+
+    alt-shift-1 = 'move-node-to-workspace 1'
+    alt-shift-2 = 'move-node-to-workspace 2'
+    alt-shift-3 = 'move-node-to-workspace 3'
+    alt-shift-4 = 'move-node-to-workspace 4'
+    alt-shift-5 = 'move-node-to-workspace 5'
+    alt-shift-6 = 'move-node-to-workspace 6'
+    alt-shift-7 = 'move-node-to-workspace 7'
+    alt-shift-8 = 'move-node-to-workspace 8'
+    alt-shift-9 = 'move-node-to-workspace 9'
+    alt-shift-0 = 'move-node-to-workspace 10'
+
+    # Reload; AeroSpace has no in-place restart, so both keys reload.
+    alt-shift-c = 'reload-config'
+    alt-shift-r = 'reload-config'
+
+    alt-shift-q = 'mode exit'
+    alt-r = 'mode resize'
+
+[mode.join.binding]
+    left = ['join-with left', 'mode main']
+    down = ['join-with down', 'mode main']
+    up = ['join-with up', 'mode main']
+    right = ['join-with right', 'mode main']
+    enter = 'mode main'
+    esc = 'mode main'
+    alt-c = 'mode main'
+
+# Session exit: [l]og out, [r]estart, [s]hut down; e or esc cancels.
+[mode.exit.binding]
+    l = ['''exec-and-forget osascript -e 'tell application "System Events" to log out' ''', 'mode main']
+    r = ['''exec-and-forget osascript -e 'tell application "System Events" to restart' ''', 'mode main']
+    s = ['''exec-and-forget osascript -e 'tell application "System Events" to shut down' ''', 'mode main']
+    e = 'mode main'
+    esc = 'mode main'
+
+# Same keys and directions as the i3 resize mode.
+[mode.resize.binding]
+    j = 'resize width +50'
+    k = 'resize height -50'
+    l = 'resize height +50'
+    semicolon = 'resize width -50'
+
+    left = 'resize width +50'
+    down = 'resize height -50'
+    up = 'resize height +50'
+    right = 'resize width -50'
+
+    enter = 'mode main'
+    esc = 'mode main'
+    alt-r = 'mode main'
