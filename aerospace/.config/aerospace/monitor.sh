@@ -6,8 +6,9 @@
 # only finds a neighbour monitor whose centre lines up with the window, so a
 # monitor that only partly overlaps (a laptop under one side of an external
 # display) is missed. The fallback picks the nearest monitor in that
-# direction whose edge overlaps the focused monitor at all, then focuses it
-# or moves the focused window there. With no monitor in that direction,
+# direction whose edge overlaps the focused monitor at all (else the nearest
+# monitor whose centre lies that way), then focuses it or moves the focused
+# window there. With no monitor in that direction,
 # focus wraps around all monitors and move falls back to AeroSpace's default
 # (splitting the window off within its workspace).
 set -euo pipefail
@@ -46,7 +47,19 @@ function run(argv) {
     if (gap < 0 || ov <= 0) continue;
     if (!best || gap < best.gap || (gap === best.gap && ov > best.ov)) best = { i: i + 1, gap, ov };
   }
-  return best ? String(best.i) : "";
+  if (best) return String(best.i);
+  // No edge overlap: take the nearest monitor whose centre lies that way.
+  const centre = (r) => ({ x: (r.x1 + r.x2) / 2, y: (r.y1 + r.y2) / 2 });
+  const c = centre(cur);
+  let near = null;
+  for (let i = 0; i < screens.count; i++) {
+    const o = centre(rect(i));
+    const ahead = { left: c.x - o.x, right: o.x - c.x, down: c.y - o.y, up: o.y - c.y }[dir];
+    if (ahead <= 0) continue;
+    const dist = Math.hypot(o.x - c.x, o.y - c.y);
+    if (!near || dist < near.dist) near = { i: i + 1, dist };
+  }
+  return near ? String(near.i) : "";
 }
 JXA
 )
