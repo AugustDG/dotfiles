@@ -57,18 +57,23 @@ automatically-unhide-macos-hidden-apps = false
     # Kill focused window.
     alt-q = 'close'
 
-    # Change focus, wrapping at the workspace edges. Floating windows
-    # are skipped. ⌥Tab cycles in a fixed order.
-    alt-left = 'focus --ignore-floating --wrap-around left'
-    alt-down = 'focus --ignore-floating --wrap-around down'
-    alt-up = 'focus --ignore-floating --wrap-around up'
-    alt-right = 'focus --ignore-floating --wrap-around right'
+    # Change focus, crossing to the next monitor at the edge and wrapping
+    # around all monitors. Floating windows are skipped. ⌥Tab cycles the
+    # workspace in a fixed order.
+    alt-left = 'focus --ignore-floating --boundaries all-monitors-outer-frame --boundaries-action wrap-around-all-monitors left'
+    alt-down = 'focus --ignore-floating --boundaries all-monitors-outer-frame --boundaries-action wrap-around-all-monitors down'
+    alt-up = 'focus --ignore-floating --boundaries all-monitors-outer-frame --boundaries-action wrap-around-all-monitors up'
+    alt-right = 'focus --ignore-floating --boundaries all-monitors-outer-frame --boundaries-action wrap-around-all-monitors right'
 
-    # Move focused window.
-    alt-shift-left = 'move left'
-    alt-shift-down = 'move down'
-    alt-shift-up = 'move up'
-    alt-shift-right = 'move right'
+    # Move focused window, onto the next monitor at the edge.
+    alt-shift-left = 'move --boundaries all-monitors-outer-frame left'
+    alt-shift-down = 'move --boundaries all-monitors-outer-frame down'
+    alt-shift-up = 'move --boundaries all-monitors-outer-frame up'
+    alt-shift-right = 'move --boundaries all-monitors-outer-frame right'
+
+    # Move the whole workspace to the previous / next monitor.
+    alt-ctrl-left = 'move-workspace-to-monitor --wrap-around prev'
+    alt-ctrl-right = 'move-workspace-to-monitor --wrap-around next'
 
     # Cycle windows within the current workspace.
     alt-tab = 'focus --ignore-floating --wrap-around dfs-next'
