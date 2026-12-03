@@ -107,6 +107,12 @@ sketchybar --add item volume right \
     script="$PLUGINS/volume.sh" \
   --subscribe volume volume_change
 
+sketchybar --add item memory right \
+  --set memory \
+    icon= \
+    update_freq=15 \
+    script="$PLUGINS/memory.sh"
+
 sketchybar --add item tailscale right \
   --set tailscale \
     icon=󰖂 \
@@ -119,11 +125,5 @@ sketchybar --add item tailscale right \
     popup.background.corner_radius=6 \
     popup.y_offset=2 \
   --subscribe tailscale mouse.clicked mouse.exited.global system_woke
-
-sketchybar --add item memory right \
-  --set memory \
-    icon= \
-    update_freq=15 \
-    script="$PLUGINS/memory.sh"
 
 sketchybar --update
