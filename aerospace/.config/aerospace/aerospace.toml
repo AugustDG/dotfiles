@@ -3,7 +3,9 @@
 
 config-version = 2
 
-start-at-login = true
+# Started by the com.augustdg.aerospace LaunchAgent (see module.toml), which
+# also relaunches it after a crash.
+start-at-login = false
 auto-reload-config = true
 
 # Flattening drops single-window containers, so moves never get stuck in
@@ -83,9 +85,10 @@ automatically-unhide-macos-hidden-apps = false
 
     # Tabbed layout, stacked vertically; pressing again returns to tiles.
     alt-w = 'layout v_accordion tiles'
-    # Lay out the focused window's container side by side / stacked.
-    alt-h = 'layout horizontal'
-    alt-v = 'layout vertical'
+    # Lay out the focused window's container side by side / stacked. Tab
+    # groups are skipped so they stay vertical.
+    alt-h = 'test %{window-layout} ~= accordion || layout horizontal'
+    alt-v = 'test %{window-layout} ~= accordion || layout vertical'
 
     # Join mode (i3's "family" key): arrows group the focused window with
     # its neighbour in a new container.

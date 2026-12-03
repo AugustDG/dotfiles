@@ -5,12 +5,36 @@ os = ["darwin"]
 [deps]
 cask = ["nikitabobko/tap/aerospace"]
 
+# Runs AeroSpace as a LaunchAgent that starts it at login and relaunches it
+# when it crashes (it can crash when monitors connect or disconnect); quitting
+# it normally leaves it stopped.
 # Builds acsandmann/aerospace-swipe and runs it as a LaunchAgent so a
 # 3-finger swipe switches AeroSpace workspaces. The macOS 3-finger
 # horizontal swipe is turned off so both don't fire.
 [hooks]
 post_install = '''
 set -euo pipefail
+mkdir -p "$HOME/Library/LaunchAgents"
+label=com.augustdg.aerospace
+plist="$HOME/Library/LaunchAgents/$label.plist"
+cat > "$plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>$label</string>
+  <key>ProgramArguments</key><array><string>/Applications/AeroSpace.app/Contents/MacOS/AeroSpace</string></array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
+  <key>LimitLoadToSessionType</key><string>Aqua</string>
+  <key>ProcessType</key><string>Interactive</string>
+</dict>
+</plist>
+PLIST
+launchctl bootout "gui/$(id -u)/$label" 2>/dev/null || true
+pkill -x AeroSpace 2>/dev/null && sleep 1 || true
+launchctl bootstrap "gui/$(id -u)" "$plist"
+
 src="$HOME/.local/src/aerospace-swipe"
 label=com.acsandmann.swipe
 plist="$HOME/Library/LaunchAgents/$label.plist"
