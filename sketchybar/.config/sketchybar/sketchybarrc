@@ -107,22 +107,10 @@ sketchybar --add item volume right \
     script="$PLUGINS/volume.sh" \
   --subscribe volume volume_change
 
-sketchybar --add item wifi right \
-  --set wifi \
-    update_freq=30 \
-    script="$PLUGINS/wifi.sh" \
-  --subscribe wifi wifi_change system_woke
-
 sketchybar --add item memory right \
   --set memory \
     icon=󰍛 \
     update_freq=15 \
     script="$PLUGINS/memory.sh"
-
-sketchybar --add item cpu right \
-  --set cpu \
-    icon=󰻠 \
-    update_freq=5 \
-    script="$PLUGINS/cpu.sh"
 
 sketchybar --update
