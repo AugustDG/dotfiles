@@ -1,8 +1,8 @@
 # Match ghostty/Library/Application Support/com.mitchellh.ghostty/config.ghostty.
 [general]
-# For Ghostty's dark palette, replace tomorrow.toml with iterm2-default.toml.
-# Alacritty does not automatically select palettes by macOS appearance.
-import = ["~/.config/alacritty/themes/tomorrow.toml"]
+# Written by the alacritty-appearance LaunchAgent (appearance.swift): a copy of
+# themes/tomorrow.toml in light mode, themes/iterm2-default.toml in dark mode.
+import = ["~/.local/state/alacritty/theme.toml"]
 
 [env]
 PATH = "/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:/usr/local/bin"
