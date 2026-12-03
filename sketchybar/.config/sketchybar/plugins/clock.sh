@@ -2,9 +2,14 @@
 # Clock: "Thu 3 Dec 12:27" in the bar. Clicking opens a small calendar: the
 # time to the second, the full date and week number, and this month's grid
 # with today in brackets. While it is open the item updates every second.
+#
+# The calendar is built ahead of time and rebuilt when the day changes, and
+# whether it is open lives in a file, so a click is a single SketchyBar call.
 
 item=clock
-jq=/opt/homebrew/bin/jq
+cache="$HOME/.cache/sketchybar"
+open_file="$cache/clock.open"
+built_file="$cache/clock.built"
 FG=0xffffffff
 DIM=0xff888888
 FONT="JetBrainsMono Nerd Font"
@@ -50,26 +55,37 @@ month_rows() {
   done
 }
 
-open() {
+build() {
   rows=()
   add_row time "$(date +%H:%M:%S)" $FG "$FONT:Bold:22.0"
   add_row date "$(date '+%A, %-d %B · W%V')" $DIM
   month_rows
   sketchybar --remove "/$item\.cal\..*/" >/dev/null 2>&1
-  sketchybar "${rows[@]}" --set $item popup.drawing=on update_freq=1
+  sketchybar "${rows[@]}"
+  mkdir -p "$cache"
+  date +%F >"$built_file"
+}
+
+open() {
+  touch "$open_file"
+  sketchybar --set $item.cal.time label="$(date +%H:%M:%S)" \
+    --set $item popup.drawing=on update_freq=1
 }
 
 close() {
+  rm -f "$open_file"
   sketchybar --set $item popup.drawing=off update_freq=30
 }
 
 case "$SENDER" in
   mouse.clicked)
-    if [ "$(sketchybar --query $item | "$jq" -r .popup.drawing)" = on ]; then close; else open; fi
+    if [ -f "$open_file" ]; then close; else open; fi
     exit 0
     ;;
   mouse.exited.global) close; exit 0 ;;
+  forced) rm -f "$open_file" "$built_file" ;;
 esac
 
+[ "$(cat "$built_file" 2>/dev/null)" = "$(date +%F)" ] || build
 sketchybar --set $item label="$(date '+%a %-d %b %H:%M')" \
-  --set $item.cal.time label="$(date +%H:%M:%S)" 2>/dev/null
+  --set $item.cal.time label="$(date +%H:%M:%S)"
