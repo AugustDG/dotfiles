@@ -73,9 +73,12 @@ automatically-unhide-macos-hidden-apps = false
     alt-shift-up = 'move --boundaries all-monitors-outer-frame up'
     alt-shift-right = 'move --boundaries all-monitors-outer-frame right'
 
-    # Move the whole workspace to the previous / next monitor.
-    alt-ctrl-left = 'move-workspace-to-monitor --wrap-around prev'
-    alt-ctrl-right = 'move-workspace-to-monitor --wrap-around next'
+    # Move the whole workspace to the monitor in that direction, following
+    # the arrangement in System Settings -> Displays.
+    alt-ctrl-left = 'move-workspace-to-monitor --wrap-around left'
+    alt-ctrl-down = 'move-workspace-to-monitor --wrap-around down'
+    alt-ctrl-up = 'move-workspace-to-monitor --wrap-around up'
+    alt-ctrl-right = 'move-workspace-to-monitor --wrap-around right'
 
     # Cycle windows within the current workspace.
     alt-tab = 'focus --ignore-floating --wrap-around dfs-next'
