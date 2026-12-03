@@ -90,7 +90,14 @@ sketchybar --add item front_app left \
     script="$PLUGINS/front_app.sh" \
   --subscribe front_app front_app_switched
 
-# Right side, rightmost first.
+# Right side, rightmost first, in three groups: time, system, toggles.
+# gap() adds a spacer between groups; each group gets a bracket background
+# at the end.
+gap() {
+  sketchybar --add item "gap.$1" right \
+    --set "gap.$1" width=6 icon.drawing=off label.drawing=off
+}
+
 sketchybar --add item privacy_spacer right \
   --set privacy_spacer \
     updates=on \
@@ -117,17 +124,13 @@ sketchybar --add item meeting right \
     "${POPUP[@]}" \
   --subscribe meeting meetings_changed mouse.clicked mouse.exited.global system_woke
 
+gap 1
+
 sketchybar --add item battery right \
   --set battery \
     update_freq=120 \
     script="$PLUGINS/battery.sh" \
   --subscribe battery power_source_change system_woke
-
-sketchybar --add item caffeinate right \
-  --set caffeinate \
-    label.drawing=off \
-    script="$PLUGINS/caffeinate.sh" \
-  --subscribe caffeinate mouse.clicked
 
 sketchybar --add item volume right \
   --set volume \
@@ -141,6 +144,14 @@ sketchybar --add item memory right \
     update_freq=15 \
     script="$PLUGINS/memory.sh"
 
+gap 2
+
+sketchybar --add item caffeinate right \
+  --set caffeinate \
+    label.drawing=off \
+    script="$PLUGINS/caffeinate.sh" \
+  --subscribe caffeinate mouse.clicked
+
 sketchybar --add item tailscale right \
   --set tailscale \
     icon=󰖂 \
@@ -148,5 +159,16 @@ sketchybar --add item tailscale right \
     script="$PLUGINS/tailscale.sh" \
     "${POPUP[@]}" \
   --subscribe tailscale mouse.clicked mouse.exited.global system_woke
+
+GROUP=(
+  background.color=0xff161616
+  background.border_color=0xff333333
+  background.border_width=1
+  background.corner_radius=4
+  background.height=22
+)
+sketchybar --add bracket group.time clock meeting --set group.time "${GROUP[@]}" \
+  --add bracket group.system battery volume memory --set group.system "${GROUP[@]}" \
+  --add bracket group.toggles caffeinate tailscale --set group.toggles "${GROUP[@]}"
 
 sketchybar --update

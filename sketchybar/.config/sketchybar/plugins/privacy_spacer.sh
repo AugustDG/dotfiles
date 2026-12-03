@@ -20,9 +20,14 @@ if [ -z "$builtin" ]; then
   exit 0
 fi
 
+# While SketchyBar loads its config it can't answer queries yet, so retry.
 read -r x w <<<"$builtin"
-display=$(sketchybar --query displays | /opt/homebrew/bin/jq -r --argjson x "$x" --argjson w "$w" \
-  'map(select(.frame.x == $x and .frame.w == $w))[0]["arrangement-id"] // empty')
+for _ in 1 2 3 4 5; do
+  display=$(sketchybar --query displays 2>/dev/null | /opt/homebrew/bin/jq -r --argjson x "$x" --argjson w "$w" \
+    'map(select(.frame.x == $x and .frame.w == $w))[0]["arrangement-id"] // empty' 2>/dev/null)
+  [ -n "$display" ] && break
+  sleep 1
+done
 
 if [ -n "$display" ]; then
   sketchybar --set "$NAME" drawing=on display="$display"
