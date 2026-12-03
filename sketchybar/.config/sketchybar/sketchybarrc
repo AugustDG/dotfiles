@@ -34,7 +34,18 @@ sketchybar --default \
   padding_right=2
 
 sketchybar --add event aerospace_workspace_change \
-  --add event aerospace_mode_change
+  --add event aerospace_mode_change \
+  --add event meetings_changed
+
+# Shared look for click menus.
+POPUP=(
+  popup.align=right
+  popup.background.color=0xf0181818
+  popup.background.border_color=0xff333333
+  popup.background.border_width=1
+  popup.background.corner_radius=6
+  popup.y_offset=2
+)
 
 # Workspaces 1-10. spaces.sh decides which are shown, on which display,
 # and how they are coloured.
@@ -96,16 +107,33 @@ sketchybar --add item clock right \
     script="$PLUGINS/clock.sh" \
   --subscribe clock system_woke
 
+sketchybar --add item meeting right \
+  --set meeting \
+    drawing=off \
+    updates=on \
+    icon=󰃰 \
+    update_freq=30 \
+    script="$PLUGINS/meeting.sh" \
+    "${POPUP[@]}" \
+  --subscribe meeting meetings_changed mouse.clicked mouse.exited.global system_woke
+
 sketchybar --add item battery right \
   --set battery \
     update_freq=120 \
     script="$PLUGINS/battery.sh" \
   --subscribe battery power_source_change system_woke
 
+sketchybar --add item caffeinate right \
+  --set caffeinate \
+    label.drawing=off \
+    script="$PLUGINS/caffeinate.sh" \
+  --subscribe caffeinate mouse.clicked
+
 sketchybar --add item volume right \
   --set volume \
     script="$PLUGINS/volume.sh" \
-  --subscribe volume volume_change
+    "${POPUP[@]}" \
+  --subscribe volume volume_change mouse.clicked mouse.exited.global
 
 sketchybar --add item memory right \
   --set memory \
@@ -118,12 +146,7 @@ sketchybar --add item tailscale right \
     icon=󰖂 \
     update_freq=30 \
     script="$PLUGINS/tailscale.sh" \
-    popup.align=right \
-    popup.background.color=0xf0181818 \
-    popup.background.border_color=0xff333333 \
-    popup.background.border_width=1 \
-    popup.background.corner_radius=6 \
-    popup.y_offset=2 \
+    "${POPUP[@]}" \
   --subscribe tailscale mouse.clicked mouse.exited.global system_woke
 
 sketchybar --update

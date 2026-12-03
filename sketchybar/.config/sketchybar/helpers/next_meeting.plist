@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key><string>com.augustdg.next-meeting</string>
+  <key>CFBundleName</key><string>next-meeting</string>
+  <key>NSCalendarsFullAccessUsageDescription</key><string>Shows your next meeting in SketchyBar.</string>
+  <key>NSCalendarsUsageDescription</key><string>Shows your next meeting in SketchyBar.</string>
+</dict>
+</plist>

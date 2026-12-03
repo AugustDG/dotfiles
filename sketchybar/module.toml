@@ -3,13 +3,16 @@ description = "SketchyBar status bar for AeroSpace, i3bar-style"
 os = ["darwin"]
 
 [deps]
-brew = ["FelixKratz/formulae/sketchybar"]
+brew = ["FelixKratz/formulae/sketchybar", "switchaudio-osx"]
 
 # Auto-hides the macOS menu bar (the bar replaces it) and runs SketchyBar as
 # a brew service so it starts at login and restarts if it exits.
-# Builds helpers/volume_keys.swift and runs it as a LaunchAgent: it handles
-# the volume keys so macOS never shows its volume pop-up. It is rebuilt only
-# when the source changes, since a new binary loses its Accessibility
+# Builds two helpers from helpers/ and runs each as a LaunchAgent:
+#   volume-keys   handles the volume keys so macOS never shows its volume
+#                 pop-up (needs Accessibility)
+#   next-meeting  writes today's meetings from macOS Calendar for the
+#                 meeting item (needs Calendars)
+# Each is rebuilt only when its source changes, since a new binary loses its
 # permission.
 [hooks]
 post_install = '''
@@ -18,28 +21,42 @@ chmod +x "$HOME/.config/sketchybar/sketchybarrc" "$HOME/.config/sketchybar/plugi
 osascript -e 'tell application "System Events" to set autohide menu bar of dock preferences to true'
 brew services restart FelixKratz/formulae/sketchybar
 
-label=com.augustdg.volume-keys
-src="$HOME/.config/sketchybar/helpers/volume_keys.swift"
-bin="$HOME/.local/bin/volume-keys"
-plist="$HOME/Library/LaunchAgents/$label.plist"
+helpers="$HOME/.config/sketchybar/helpers"
 mkdir -p "$HOME/.local/bin" "$HOME/Library/LaunchAgents"
-if [ ! -x "$bin" ] || [ "$src" -nt "$bin" ]; then
-  swiftc -O -o "$bin" "$src"
-fi
-cat > "$plist" <<PLIST
+
+# agent LABEL BIN KEEPALIVE: (re)load a LaunchAgent that runs BIN.
+agent() {
+  local plist="$HOME/Library/LaunchAgents/$1.plist"
+  cat > "$plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>Label</key><string>$label</string>
-  <key>ProgramArguments</key><array><string>$bin</string></array>
+  <key>Label</key><string>$1</string>
+  <key>ProgramArguments</key><array><string>$2</string></array>
   <key>RunAtLoad</key><true/>
-  <key>KeepAlive</key><true/>
+  <key>KeepAlive</key>$3
   <key>LimitLoadToSessionType</key><string>Aqua</string>
   <key>ProcessType</key><string>Interactive</string>
 </dict>
 </plist>
 PLIST
-launchctl bootout "gui/$(id -u)/$label" 2>/dev/null || true
-launchctl bootstrap "gui/$(id -u)" "$plist"
+  launchctl bootout "gui/$(id -u)/$1" 2>/dev/null || true
+  launchctl bootstrap "gui/$(id -u)" "$plist"
+}
+
+bin="$HOME/.local/bin/volume-keys"
+if [ ! -x "$bin" ] || [ "$helpers/volume_keys.swift" -nt "$bin" ]; then
+  swiftc -O -o "$bin" "$helpers/volume_keys.swift"
+fi
+agent com.augustdg.volume-keys "$bin" '<true/>'
+
+# The embedded Info.plist carries the Calendars usage text macOS shows when
+# it asks for access.
+bin="$HOME/.local/bin/next-meeting"
+if [ ! -x "$bin" ] || [ "$helpers/next_meeting.swift" -nt "$bin" ] || [ "$helpers/next_meeting.plist" -nt "$bin" ]; then
+  swiftc -O -o "$bin" "$helpers/next_meeting.swift" \
+    -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker "$helpers/next_meeting.plist"
+fi
+agent com.augustdg.next-meeting "$bin" '<dict><key>SuccessfulExit</key><false/></dict>'
 '''
