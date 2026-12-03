@@ -3,7 +3,7 @@
 
 config-version = 2
 
-start-at-login = false
+start-at-login = true
 auto-reload-config = true
 
 # Flattening drops single-window containers, so moves never get stuck in
