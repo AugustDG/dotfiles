@@ -1,3 +1,5 @@
+umask 022
+
 # Znap
 [[ -r ~/.plugins/znap/znap.zsh ]] ||
     git clone --depth 1 -- \
