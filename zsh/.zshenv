@@ -5,6 +5,10 @@ export PATH="$HOME/bin:$PATH"
 export PATH="$PATH:$HOME/go/bin"
 export PATH="$PATH:$HOME/.local/bin"
 
+# tmux socket outside /tmp, which macOS cleans out from under a long-running server
+export TMUX_TMPDIR="$HOME/.local/state/tmux"
+[[ -d "$TMUX_TMPDIR" ]] || mkdir -p "$TMUX_TMPDIR"
+
 # Homebrew — try both Apple Silicon and Intel prefixes
 for brew_prefix in /opt/homebrew /usr/local /home/linuxbrew/.linuxbrew "$HOME/.linuxbrew"; do
   [[ -x "$brew_prefix/bin/brew" ]] && export PATH="$PATH:$brew_prefix/bin" && break
