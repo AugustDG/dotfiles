@@ -35,10 +35,33 @@ alias th='treehouse'
 alias gp='git pull'
 alias gs='git status'
 alias cdr='cd "$(git rev-parse --show-toplevel)"'
-alias codex='codex --dangerously-bypass-approvals-and-sandbox'
-alias claude='_ZO_DOCTOR=0 claude'
 # pi runs on node 22 even in projects where mise pins another version
 alias po='mise exec node@22.22.0 -- pi'
+
+_run_agent_with_default_flag() {
+  local agent=$1 flag=$2 arg
+  shift 2
+  for arg in "$@"; do
+    [[ $arg == -- ]] && break
+    if [[ $arg == "$flag" || $arg == "$flag="* || ($agent == codex && $arg == --yolo) ]]; then
+      command "$agent" "$@"
+      return
+    fi
+  done
+  command "$agent" "$flag" "$@"
+}
+
+codex() {
+  _run_agent_with_default_flag codex --dangerously-bypass-approvals-and-sandbox "$@"
+}
+
+claude() {
+  _ZO_DOCTOR=0 _run_agent_with_default_flag claude --dangerously-skip-permissions "$@"
+}
+
+agy() {
+  _run_agent_with_default_flag agy --dangerously-skip-permissions "$@"
+}
 
 gpm() {
   (git checkout master || git checkout main) && git pull
