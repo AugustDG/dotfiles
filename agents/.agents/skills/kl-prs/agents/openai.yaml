@@ -1,0 +1,4 @@
+interface:
+  display_name: "KL PRs"
+  short_description: "Format pull request links for Slack #kl-prs"
+  default_prompt: "Use $kl-prs to format this pull request for #kl-prs."
